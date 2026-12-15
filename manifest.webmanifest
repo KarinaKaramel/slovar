@@ -1,0 +1,10 @@
+{
+  "name": "Словарь — личная языковая практика",
+  "short_name": "Словарь",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f3ed",
+  "theme_color": "#f6f3ed"
+}
