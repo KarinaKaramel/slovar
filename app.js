@@ -24,7 +24,7 @@ if (!S || S.v !== 2) {
   // уроки 1–16 уже пройдены: кладём их в колоду, повторение растянуто на две недели
   for (let i = 0; i < BASE_LESSONS; i++) { S.done.push(i); lessonIds(i).forEach((id, k) => S.deck[id] = { b: 2, d: today() + 1 + ((i + k) % 14) }); }
 }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function save() { S.u = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} syncSoon(); }
 
 /* ---------- уроки ---------- */
 function lessonItems(i) {
@@ -47,7 +47,7 @@ function dueIds() { const t = today(); return studiedIds().filter(id => S.deck[i
 function grade(id, ok) {
   const c = S.deck[id] || { b: 0, d: today() };
   c.b = ok ? Math.min(c.b + 1, INTERVALS.length - 1) : 1;
-  c.d = today() + (ok ? INTERVALS[c.b] : 1);
+  c.d = today() + (ok ? INTERVALS[c.b] : 1); c.u = Date.now();
   S.deck[id] = c;
 }
 function counts() {
@@ -126,7 +126,7 @@ function answer(k) {
 }
 function finishQ() {
   const n = Q.list.length;
-  S.tests.push({ date: new Date().toLocaleDateString('ru-RU'), mode: Q.mode, score: Q.score, total: n });
+  S.tests.push({ date: new Date().toLocaleDateString('ru-RU'), mode: Q.mode, score: Q.score, total: n, t: Date.now() });
   if (n >= 20) S.lastBig = today();
   save(); badge();
   const wrong = [...new Set(Q.wrong)];
@@ -137,6 +137,92 @@ function finishQ() {
     <div class="actions">${wrong.length ? `<button id="redo">Прогнать ошибки ещё раз</button>` : ''}<button class="secondary" data-go="${Q.back}">Готово</button></div></div>`;
   if (wrong.length) $('#redo').onclick = () => runQuiz(wrong, 'Работа над ошибками', { back: Q.back });
   wire();
+}
+
+
+/* ---------- синхронизация через Google Drive (скрытая папка приложения) ---------- */
+const GCLIENT = '541432233835-1siplrar98ubutkshremrm9nbcrmrasv.apps.googleusercontent.com';
+const GSCOPE = 'https://www.googleapis.com/auth/drive.appdata openid email';
+const GREDIRECT = location.origin + location.pathname;
+const SYKEY = 'slovar.sync', GFILE = 'slovar.json';
+let SY = (() => { try { return JSON.parse(localStorage.getItem(SYKEY)) || {}; } catch (e) { return {}; } })();
+let syState = '';
+const sySave = () => { try { localStorage.setItem(SYKEY, JSON.stringify(SY)); } catch (e) {} };
+const tokenOk = () => SY.token && SY.exp > Date.now() + 60e3;
+function gLogin(silent) {
+  const q = new URLSearchParams({ client_id: GCLIENT, redirect_uri: GREDIRECT, response_type: 'token', scope: GSCOPE, include_granted_scopes: 'true', state: 'slovar' });
+  if (silent) { q.set('prompt', 'none'); if (SY.email) q.set('login_hint', SY.email); } else q.set('prompt', 'select_account');
+  location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + q;
+}
+async function gfetch(url, opt = {}) {
+  const r = await fetch(url, { ...opt, headers: { Authorization: 'Bearer ' + SY.token, ...(opt.headers || {}) } });
+  if (!r.ok) { const e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
+  return r;
+}
+async function gFind() {
+  const r = await gfetch('https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=' + encodeURIComponent("name='" + GFILE + "'") + '&fields=files(id)&orderBy=modifiedTime desc');
+  return (await r.json()).files?.[0]?.id || null;
+}
+async function gUpload(id, body) {
+  if (!id) {
+    const r = await gfetch('https://www.googleapis.com/drive/v3/files?fields=id', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: GFILE, parents: ['appDataFolder'], mimeType: 'application/json' }) });
+    id = (await r.json()).id;
+  }
+  await gfetch('https://www.googleapis.com/upload/drive/v3/files/' + id + '?uploadType=media', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body });
+  return id;
+}
+function mergeState(R) {
+  if (!R || R.v !== 2) return;
+  for (const [id, c] of Object.entries(R.deck || {})) { const l = S.deck[id]; if (!l || (c.u || 0) > (l.u || 0)) S.deck[id] = c; }
+  S.done = [...new Set([...S.done, ...(R.done || [])])].sort((a, b) => a - b);
+  S.cur = Math.max(S.cur, R.cur || 0);
+  const key = t => (t.t || '') + '|' + t.date + '|' + t.mode + '|' + t.score + '/' + t.total;
+  const seen = new Set(S.tests.map(key));
+  (R.tests || []).forEach(t => { if (!seen.has(key(t))) { S.tests.push(t); seen.add(key(t)); } });
+  S.tests.sort((a, b) => (a.t || 0) - (b.t || 0));
+  if (R.lastBig != null) S.lastBig = Math.max(S.lastBig ?? -1, R.lastBig);
+}
+let syncT, syncing = false, syncAgain = false;
+function syncSoon() { if (!SY.on) return; clearTimeout(syncT); syncT = setTimeout(syncNow, 2000); }
+async function syncNow() {
+  if (!SY.on) return;
+  if (!tokenOk()) { SY.need = true; sySave(); syState = 'need'; syncUI(); return; }
+  if (syncing) { syncAgain = true; return; }
+  syncing = true; syState = 'sync'; syncUI();
+  try {
+    let id = SY.fileId || await gFind();
+    if (id) { try { const r = await gfetch('https://www.googleapis.com/drive/v3/files/' + id + '?alt=media'); mergeState(await r.json()); } catch (e) { if (e.status === 404) id = await gFind(); else throw e; } }
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+    SY.fileId = await gUpload(id, JSON.stringify(S));
+    SY.last = Date.now(); syState = ''; sySave();
+    if (!Q) render(); badge();
+  } catch (e) {
+    if (e.status === 401) { SY.token = null; SY.need = true; syState = 'need'; } else syState = 'err';
+    sySave();
+  }
+  syncing = false; syncUI();
+  if (syncAgain) { syncAgain = false; syncSoon(); }
+}
+function syncLabel() {
+  if (!SY.on) return 'Прогресс хранится только в этом браузере';
+  if (syState === 'sync') return 'Синхронизирую…';
+  if (syState === 'err') return 'Не удалось синхронизировать — попробую позже';
+  if (SY.need || !tokenOk()) return 'Нужно заново войти в Google';
+  return 'Синхронизировано' + (SY.email ? ' · ' + SY.email : '') + (SY.last ? ' · ' + new Date(SY.last).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : '');
+}
+function syncUI() { const el = $('#sync'); if (el) el.textContent = syncLabel(); const st = $('#syncState'); if (st) st.textContent = syncLabel(); }
+function syncInit() {
+  if (location.hash.includes('access_token=') || location.hash.includes('error=')) {
+    const h = new URLSearchParams(location.hash.slice(1));
+    history.replaceState(null, '', location.pathname + location.search);
+    if (h.get('access_token')) {
+      SY.token = h.get('access_token'); SY.exp = Date.now() + (+h.get('expires_in') || 3600) * 1000; SY.on = true; SY.need = false; sySave();
+      fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { Authorization: 'Bearer ' + SY.token } }).then(r => r.json()).then(j => { if (j.email) { SY.email = j.email; sySave(); syncUI(); } }).catch(() => {});
+    } else if (SY.on) { SY.need = true; sySave(); }
+  }
+  if (SY.on) { if (tokenOk()) syncNow(); else { SY.need = true; sySave(); } }
+  syncUI();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncNow(); });
 }
 
 /* ---------- экраны ---------- */
@@ -163,6 +249,7 @@ function renderHome() {
       <div class="card stat"><span class="muted">В программе</span><b>${W.length + E.length}</b><span class="muted">${W.length} слов · ${E.length} этимологий</span></div>
       <div class="card stat"><span class="muted">Большая проверка</span><b>${sinceBig == null ? '—' : sinceBig === 0 ? 'сегодня' : plural(sinceBig, 'день', 'дня', 'дней') + ' назад'}</b><span class="muted">раз в неделю — 20 вопросов</span></div>
     </div>
+    ${SY.on && (SY.need || !tokenOk()) ? `<div class="card"><span class="tag amber">Синхронизация</span><p style="margin:8px 0 0">Сессия Google истекла — войди заново, чтобы прогресс сохранился на Диске.</p><div class="actions"><button id="gIn">Войти через Google</button></div></div>` : ''}
     ${sinceBig == null || sinceBig >= 7 ? `<div class="card"><span class="tag amber">Пора</span><h3 style="margin-top:8px">Еженедельная проверка</h3><p class="muted">20 вопросов по всему, что ты уже прошла: значения, ударения, пропущенные слова и этимология.</p><button data-quiz="big">Начать проверку</button></div>` : ''}`;
 }
 
@@ -207,7 +294,7 @@ function renderLesson() {
 }
 function finishLesson(i) {
   if (!S.done.includes(i)) S.done.push(i);
-  lessonIds(i).forEach(id => { if (!S.deck[id]) S.deck[id] = { b: 1, d: today() + 1 }; });
+  lessonIds(i).forEach(id => { if (!S.deck[id]) S.deck[id] = { b: 1, d: today() + 1, u: Date.now() }; });
   if (i === S.cur) { let n = i + 1; while (S.done.includes(n) && n < NL - 1) n++; S.cur = Math.min(n, NL - 1); }
   save(); badge();
 }
@@ -294,7 +381,11 @@ function renderProgress() {
       <div class="card stat"><span class="muted">Тестов пройдено</span><b>${S.tests.length}</b></div>
       <div class="card stat"><span class="muted">Средний результат</span><b>${S.tests.length ? Math.round(S.tests.reduce((s, t) => s + t.score / t.total, 0) / S.tests.length * 100) + '%' : '—'}</b></div></div>
     <div class="card"><h3>Последние тесты</h3>${S.tests.length ? S.tests.slice(-15).reverse().map(t => `<div class="row"><span>${esc(t.mode)}</span><span><b>${t.score}/${t.total}</b> <span class="muted">${esc(t.date)}</span></span></div>`).join('') : '<p class="muted">Пока нет.</p>'}</div>
-    <div class="card"><h3>Перенос прогресса</h3><p class="muted">Сохрани файл и загрузи его на другом устройстве.</p>
+    <div class="card"><h3>Синхронизация между устройствами</h3>
+      <p class="muted" id="syncState">${esc(syncLabel())}</p>
+      <p class="muted" style="margin-top:0">Прогресс хранится в скрытой папке приложения на твоём Google Диске — тот же аккаунт на телефоне и ноутбуке, и всё совпадает.</p>
+      <div class="actions">${!SY.on ? '<button id="gIn">Войти через Google</button>' : `${SY.need || !tokenOk() ? '<button id="gIn">Войти заново</button>' : '<button id="gSync">Синхронизировать сейчас</button>'}<button class="ghost" id="gOut">Отключить</button>`}</div></div>
+    <div class="card"><h3>Перенос прогресса файлом</h3><p class="muted">Сохрани файл и загрузи его на другом устройстве.</p>
       <div class="actions"><button id="exp">Экспорт</button><label class="secondary" style="padding:10px 15px;border-radius:10px;background:var(--pale);color:var(--green);font-weight:600;cursor:pointer">Импорт<input type="file" id="imp" accept="application/json" hidden></label><button class="ghost" id="reset">Сбросить прогресс</button></div></div>`;
 }
 
@@ -326,10 +417,13 @@ function wire() {
   const ap = $('#allProg'); if (ap) ap.onchange = () => { view.allProg = ap.checked; };
   const ex = $('#exp'); if (ex) ex.onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' })); a.download = 'slovar-progress.json'; a.click(); };
   const im = $('#imp'); if (im) im.onchange = () => { const f = im.files[0]; if (!f) return; f.text().then(t => { try { const d = JSON.parse(t); if (d.v !== 2) throw 0; S = d; save(); badge(); render(); } catch (e) { alert('Не похоже на файл прогресса словаря.'); } }); };
+  const gi = $('#gIn'); if (gi) gi.onclick = () => gLogin(false);
+  const gs = $('#gSync'); if (gs) gs.onclick = () => syncNow();
+  const go = $('#gOut'); if (go) go.onclick = () => { SY = {}; sySave(); render(); syncUI(); };
   const rs = $('#reset'); if (rs) rs.onclick = () => { if (confirm('Сбросить весь прогресс? Это нельзя отменить.')) { localStorage.removeItem(KEY); location.reload(); } };
 }
 
 $$('nav [data-tab]').forEach(b => b.onclick = () => { if (b.dataset.tab === 'lesson') view.lesson = null; show(b.dataset.tab); });
 $('#date').textContent = new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
-save(); badge(); show(location.hash.slice(1) in TITLES ? location.hash.slice(1) : 'home');
+syncInit(); save(); badge(); show(location.hash.slice(1) in TITLES ? location.hash.slice(1) : 'home');
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
