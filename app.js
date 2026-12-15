@@ -1,74 +1,335 @@
-const lessons=[
-{date:"15 декабря",words:[
-["лакони́чный","Краткий по форме, но точный и содержательный; без лишних слов.","Не просто короткий: сохраняет главное и не теряет смысла.","Её ответ был лаконичным, но полностью прояснил ситуацию.","краткий, сжатый","многословный","От греч. lakōnikós — лакедемонский, спартанский; спартанцев считали людьми сдержанной речи."],
-["амбивале́нтный","Содержащий одновременно противоположные чувства, оценки или отношения.","Амбивалентность — не обязательно нерешительность, а сосуществование разных переживаний.","У неё было амбивалентное отношение к переменам: интерес и тревога одновременно.","двойственный, противоречивый","однозначный","От лат. ambo — оба и valentia — сила, значение."],
-["щепети́льный","Особенно требовательный к нравственной чистоте, точности или соблюдению принципов; деликатный.","Может описывать человека, вопрос или ситуацию.","Это щепетильный вопрос, поэтому я предпочту обсудить его лично.","деликатный, принципиальный","беспринципный","Исторически связано со словом «щепета» — мелочная торговля; позднее значение сместилось к придирчивой точности."]],
-etym:[["вдохновение","От старославянского «въ-дъхнути» — вдохнуть. Образно: будто в человека вдыхают силу или замысел.","Связано с дыханием как источником жизни."],["курьёз","Через французское curieux — любопытный, необычный; восходит к латинскому curiosus.","Изначально акцент был на любопытстве, затем — на необычном происшествии."]]},
-{date:"16 декабря",words:[
-["контекстуа́льный","Зависящий от контекста — окружающих условий, текста или ситуации.","Отличает значение слова само по себе от значения в конкретной ситуации.","Это контекстуальное значение: без предыдущей фразы реплика непонятна.","ситуативный, обусловленный контекстом","изолированный","От лат. contextus — соединение, связь."],
-["имплици́тный","Не выраженный прямо, но подразумеваемый или заключённый в содержании.","Противоположен эксплицитному: смысл есть, но он не сформулирован открыто.","В его замечании содержалась имплицитная критика.","неявный, подразумеваемый","явный, прямой","От лат. implicitus — подразумеваемый; связано с implicare — вплетать."],
-["дискретный","Состоящий из отдельных элементов или значений, а не меняющийся непрерывно.","В математике и информатике — отдельные, счётные значения.","Данные представлены в дискретном виде — отдельными категориями.","раздельный, прерывистый","непрерывный","От лат. discretus — разделённый, обособленный."]],
-etym:[["карьера","От французского carrière — путь, поприще; ранее дорога для скачек.","Профессиональное продвижение осмыслено как жизненный путь."],["комплимент","От французского compliment, через итальянское complimento.","Первоначально — церемонное приветствие и знак уважения."]]},
-{date:"17 декабря",words:[
-["рефлекси́вный","Связанный с осмыслением собственных мыслей, чувств и действий.","В психологии — обращённый на внутренний опыт.","Рефлексивная практика помогает заметить повторяющиеся реакции.","самоаналитический","неосознанный","От лат. reflexio — обращение назад, отражение."],
-["прецеде́нт","Случай из прошлого, который служит примером или основанием для последующих решений.","Важно, что на него ориентируются в будущем.","Мы не хотим создавать прецедент для обхода общего правила.","пример, образец","—","От лат. praecedens — предшествующий."],
-["когере́нтный","Согласованный, связный, внутренне непротиворечивый.","Чаще применяют к аргументации, картине мира или объяснению.","Её версия событий была когерентной и не противоречила фактам.","связный, согласованный","противоречивый","От лат. cohaerere — быть связанным, держаться вместе."]],
-etym:[["авантюра","От французского aventure — приключение, рискованное предприятие; восходит к латинскому adventura.","Негативный оттенок риска без достаточных оснований усилился позднее."],["алгоритм","От латинизированной формы имени персидского математика аль-Хорезми — Algoritmi.","Сначала — правила арифметических вычислений, затем — последовательность действий."]]},
-{date:"18 декабря",words:[
-["релевáнтный","Непосредственно относящийся к вопросу и подходящий для его решения.","Не просто важный, а уместный именно в данном контексте.","Пришли только релевантные документы по этому вопросу.","уместный, подходящий","посторонний","От английского relevant; восходит к лат. relevare — поднимать."],
-["конгруэ́нтный","Соответствующий друг другу, согласованный; в геометрии — равный по форме и размеру.","В психологии — совпадение переживания, осознавания и внешнего выражения.","Её слова и поведение были конгруэнтны.","согласованный, соответствующий","противоречивый","От лат. congruens — совпадающий, подходящий."],
-["палимпсе́ст","Рукопись, с которой стёрли первоначальный текст и написали новый; также метафора слоёв памяти и истории.","Подчёркивает, что прошлые слои не исчезают бесследно.","Город можно читать как палимпсест эпох.","многослойная рукопись","—","От греч. palímpsēstos — вновь соскобленный."]],
-etym:[["паника","От греч. panikos — относящийся к Пану, которому приписывали внезапный страх.","Связь с мифом объясняет оттенок внезапности и иррациональности."],["меценат","От имени Гая Цильния Мецената, римского покровителя поэтов и художников.","Имя стало нарицательным обозначением покровителя искусств."]]},
-{date:"19 декабря",words:[
-["эври́стика","Практический способ быстро найти решение, не перебирая все варианты.","Экономит усилия, но не гарантирует правильный ответ.","Мы использовали простую эвристику, чтобы сузить круг вариантов.","приём поиска","полный перебор","От греч. heurískein — находить, открывать; родственно «эврика»."],
-["инте́нция","Направленность сознания, намерение или смысловая установка.","В философии и психологии — направленность переживания на предмет или цель.","Важно понять не только фразу, но и интенцию говорящего.","намерение, направленность","бесцельность","От лат. intentio — стремление; intendere — направлять."],
-["дихото́мия","Разделение целого на две противопоставленные части.","Проверяйте, действительно ли деление исчерпывает все варианты: возможна ложная дихотомия.","Это ложная дихотомия: можно выбрать третий вариант.","двучленное деление","континуум","От греч. dicha — на две части и tomē — разрез."]],
-etym:[["фокус","От латинского focus — очаг, камин; в оптике — точка сбора лучей.","Переносное «центр внимания» связано с концентрацией."],["досуг","Восточнославянское слово; точная этимология спорна.","Не следует выдавать одну из реконструкций за бесспорный факт."]]},
-{date:"20 декабря",words:[
-["эклекти́чный","Сочетающий элементы разных стилей, направлений или систем.","Может быть достоинством при осмысленном сочетании или признаком отсутствия единого принципа.","Интерьер получился эклектичным, но цельным.","смешанный, разностильный","однородный","От греч. eklektikos — выбирающий."],
-["априо́рный","Принимаемый до опыта или независимо от конкретного наблюдения; заранее предполагаемый.","В философии точнее, чем бытовое «заранее».","Не стоит априори считать, что собеседник согласен.","предварительный","апостериорный","От лат. a priori — из предшествующего."],
-["сублими́ровать","В психологии — перенаправлять импульс в социально приемлемую деятельность; в химии — переходить из твёрдого состояния в газообразное.","Значение зависит от области; психологическое и физико-химическое не смешивают.","Он сублимировал тревогу в интенсивную творческую работу.","перенаправлять","—","От лат. sublimare — поднимать, возвышать."]],
-etym:[["карандаш","Через тюркские языки: kara — чёрный и daş — камень.","Первоначально — название чёрного камня/графита."],["газета","От итальянского gazzetta — название мелкой монеты, за которую в Венеции покупали листок новостей.","Название платы за новостной лист стало названием издания."]]},
-{date:"21 декабря",words:[
-["девиа́ция","Отклонение от принятой нормы, траектории или ожидаемого значения.","Само слово нейтрально; оценка зависит от нормы и контекста.","Небольшая девиация от плана не повлияла на результат.","отклонение","соответствие","От лат. deviatio — уклонение; deviare — сходить с пути."],
-["артикули́ровать","Чётко формулировать и выражать мысль, чувство или позицию; в фонетике — образовывать звук.","В обычной речи — ясно сформулировать, а не просто произнести.","Ей удалось артикулировать потребность без обвинений.","формулировать, выражать","замалчивать","От лат. articulare — расчленять, ясно произносить."],
-["пролонги́ровать","Продлевать срок действия договора, соглашения или обязательства.","В деловой речи обычно о сроке действия.","Стороны решили пролонгировать договор ещё на год.","продлить","расторгнуть","От лат. prolongare — удлинять; longus — длинный."]],
-etym:[["окно","Общеславянское слово; связано с корнем «око» — глаз.","Окно — образно «глаз» дома."],["сентиментальный","От французского sentimental, от sentiment — чувство; восходит к лат. sentire — чувствовать.","Связано с чувствительностью и эмоциональным восприятием."]]}
-];
-const $=s=>document.querySelector(s), key='slovar-progress-v1';
-let data=JSON.parse(localStorage.getItem(key)||'{"known":[],"review":[],"tests":[]}'),tab='home',quiz=null;
-function save(){localStorage.setItem(key,JSON.stringify(data));}
-function lesson(){let i=Math.max(0,Math.min(lessons.length-1,new Date().getDate()-15));return lessons[i]}
-const archive=[
-{date:"Архив · уроки 1–3",words:[
-["амбивалéнтность","Одновременное существование противоположных чувств, оценок или тенденций по отношению к одному объекту.","Это не просто колебание: противоположные переживания могут сосуществовать.","Я испытываю амбивалентность: хочу перемен, но одновременно боюсь их.","двойственность","однозначность","От лат. ambo — оба и valentia — сила; термин образован из идеи двух одновременно действующих сил."],
-["имплици́тный","Не выраженный прямо, но подразумеваемый и заключённый в содержании.","Противоположен эксплицитному — выраженному явно.","В его словах была имплицитная просьба о поддержке.","неявный, подразумеваемый","явный, прямой","От лат. implicitus — сложный, запутанный, подразумеваемый; связано с implicare — вплетать."],
-["резонёрство","Рассуждения назидательного характера, часто оторванные от конкретной ситуации и практики.","Обычно имеет неодобрительный оттенок: много отвлечённых поучений вместо живого разговора.","Вместо ответа на вопрос он перешёл к резонёрству о морали.","назидательность, морализаторство","конкретность, деловитость","От французского raisonneur — рассуждающий персонаж; восходит к raison — разум."],
-["инсинуа́ция","Клеветнический или недобросовестный намёк, рассчитанный на то, чтобы вызвать подозрение.","Это не любой намёк, а именно порочащий, обычно завуалированный.","Намёк на её нечестность оказался обычной инсинуацией.","клеветнический намёк","прямое доказанное утверждение","От лат. insinuatio — проникновение, вкрадчивое введение; позднее — скрытое внушение подозрения."],
-["лапида́рный","Предельно краткий, сжатый и выразительный.","Чаще положительно характеризует формулировку или стиль.","Он дал лапидарный ответ: «Решение принято».","сжатый, краткий","пространный, многословный","От лат. lapidarius — относящийся к камню; связано с надписями, высеченными на камне."],
-["превра́тный","Искажённый, неправильный или противоположный истинному; также изменчивый, непостоянный в старом употреблении.","Устойчивое сочетание — «превратное толкование»: неверное истолкование.","Не делай превратных выводов из одной фразы.","искажённый, ошибочный","верный, правильный","Общеславянское образование от основы «вратить/вратный» со значением изменения, обращения; смысл развивался к «искажённому»."],
-["аполо́гия","Защитительная речь или аргументированное оправдание кого-либо или чего-либо.","Не обязательно безоговорочная похвала: главное — защита позиции или явления.","Статья стала апологией свободы научного поиска.","защита, оправдание","осуждение, обвинение","От греч. apología — речь в защиту, оправдание."],
-["косне́ть","Застывать в привычном состоянии, становиться неподвижным и неспособным к развитию; также черстветь.","Часто употребляется с оттенком неодобрения: коснеть в предрассудках.","Организация начала коснеть в старых правилах.","закостеневать, застывать","развиваться, обновляться","Общеславянское слово, связанное с «костенеть» — становиться твёрдым, как кость."],
-["сенте́нция","Краткое, обычно назидательное изречение или обобщённое суждение.","Часто звучит книжно; иногда подчёркивает чрезмерно поучительный тон.","Вместо живого ответа он произнёс очередную сентенцию.","изречение, афоризм","—","От лат. sententia — мнение, суждение, мысль."]
-],etym:[
-["спаси́бо","Сокращение древнего выражения «спаси Бог».","Первоначально это было пожелание Божьего спасения в ответ на добро или услугу."],
-["неде́ля","Общеславянское слово от сочетания со значением «не делать».","Первоначально — день отдыха, когда не работают; позднее название всего семидневного цикла."],
-["вокза́л","От английского Vauxhall — название увеселительного сада в Лондоне; слово пришло в русский через название подобных заведений, затем закрепилось за железнодорожными станциями.","Сначала «воксал» обозначал место развлечений и собраний; позднее — здание при станции."],
-["каранда́ш","Через тюркские языки: kara — чёрный и daş — камень.","Первоначально — чёрный камень, графит; позднее название инструмента для письма."],
-["рабо́та","Общеславянское слово, родственное «раб»; исторически связано с несвободным трудом и тяжёлой повинностью.","Раннее значение было связано с подневольным трудом; затем слово стало нейтральным обозначением труда и занятия."],
-["окно́","Общеславянское слово, связанное с корнем «око» — глаз.","Вероятная исходная образность — отверстие, «глаз» в стене или крыше; этимологическая связь с «око» общепринята."]
-]}
-];
-function all(){return [...archive,...lessons].flatMap((l,li)=>l.words.map((w,i)=>({w,l,i,archive:li<archive.length})))}
-function show(t){tab=t;document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));let names={home:'Обзор',lesson:'Урок дня',words:'Мой словарь',quiz:'Тесты',progress:'Прогресс'};$('#heading').textContent=names[t];render()}
-function card(w,id){return '<article class="card"><small class="eyebrow">'+w[0]+' · '+(data.known.includes(id)?'освоено':'новое')+'</small><h3>'+w[0]+'</h3><p>'+w[1]+'</p><p class="muted">'+w[2]+'</p><div class="example"><b>Пример:</b> «'+w[3]+'»<br><b>Синонимы:</b> '+w[4]+'<br><b>Антонимы:</b> '+w[5]+'<br><b>Происхождение:</b> '+w[6]+'</div><div class="actions"><button data-known="'+id+'">Знаю</button><button class="secondary" data-review="'+id+'">Повторить</button></div></article>'}
-function render(){let l=lesson(),words=all(),html='';if(tab==='home'){html='<div class="hero"><span class="tag">Ежедневная практика</span><h2>Точность речи начинается с точности мысли.</h2><p>Три новых слова, две истории происхождения и короткая проверка знаний каждый день.</p><button data-go="lesson">Открыть урок дня →</button></div><div class="grid"><div class="card"><small>Слов в программе</small><h2>'+words.length+'</h2></div><div class="card"><small>Освоено тобой</small><h2>'+data.known.length+'</h2></div><div class="card"><small>На повторении</small><h2>'+data.review.length+'</h2></div></div><h2>Сегодняшние слова</h2>'+l.words.map((w,i)=>'<div class="row"><b>'+w[0]+'</b><span class="muted">'+w[1]+'</span></div>').join('')+'<div class="actions"><button data-go="lesson">Перейти к уроку</button><button class="secondary" data-go="quiz">Проверить себя</button></div>'}
-if(tab==='lesson'){html='<span class="tag">Урок дня · '+l.date+'</span><h2>Новые слова</h2>'+l.words.map((w,i)=>card(w,'w'+lessons.indexOf(l)+'-'+i)).join('')+'<h2>Происхождение привычных слов</h2><div class="grid">'+l.etym.map(e=>'<article class="card"><span class="tag">Этимология</span><h3>'+e[0]+'</h3><p>'+e[1]+'</p><div class="example">'+e[2]+'</div></article>').join('')+'</div><button data-go="quiz">Мини-тест →</button>'}
-if(tab==='words'){const etyms=[...archive,...lessons].flatMap(l=>l.etym);html='<h2>Словарный запас</h2><p class="muted">Лексика и этимология из всех доступных выпусков.</p><input id="search" placeholder="Найти слово или происхождение…"><div id="wordlist">'+words.map(x=>'<div class="row"><div><b>'+x.w[0]+'</b><div class="muted">'+x.w[1]+'</div></div><span class="tag">лексика</span></div>').join('')+etyms.map(e=>'<div class="row"><div><b>'+e[0]+'</b><div class="muted">'+e[1]+'</div></div><span class="tag">этимология</span></div>').join('')+'</div>'}
-if(tab==='quiz'){html='<div class="card"><span class="tag">Проверка знаний</span><h2>Насколько хорошо ты помнишь слова?</h2><p>Выбери точное значение. В тест попадут слова из всех доступных уроков.</p><button id="start">Начать тест · 10 вопросов</button></div><div id="quizbox"></div>'}
-if(tab==='progress'){html='<div class="grid"><div class="card"><small>Изучено слов</small><h2>'+data.known.length+'</h2></div><div class="card"><small>Тестов пройдено</small><h2>'+data.tests.length+'</h2></div><div class="card"><small>В повторении</small><h2>'+data.review.length+'</h2></div></div><div class="card"><h3>Результаты тестов</h3>'+(data.tests.length?data.tests.slice().reverse().map(t=>'<div class="row">'+t.score+' из '+t.total+'<span class="tag">'+t.date+'</span></div>').join(''):'Пока нет тестов.')+'</div><button id="export">Экспортировать прогресс</button>'}
-$('#app').innerHTML=html;wire()}
-function wire(){document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));document.querySelectorAll('[data-known]').forEach(b=>b.onclick=()=>{if(!data.known.includes(b.dataset.known))data.known.push(b.dataset.known);data.review=data.review.filter(x=>x!==b.dataset.known);save();render()});document.querySelectorAll('[data-review]').forEach(b=>b.onclick=()=>{if(!data.review.includes(b.dataset.review))data.review.push(b.dataset.review);save();render()});$('#start')?.addEventListener('click',startQuiz);$('#search')?.addEventListener('input',e=>{let q=e.target.value.toLowerCase();const lex=all().filter(x=>x.w.join(' ').toLowerCase().includes(q)).map(x=>'<div class="row"><b>'+x.w[0]+'</b><span>'+x.w[1]+'</span></div>').join('');const et=[...archive,...lessons].flatMap(l=>l.etym).filter(x=>x.join(' ').toLowerCase().includes(q)).map(x=>'<div class="row"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join('');$('#wordlist').innerHTML=lex+et});$('#export')?.addEventListener('click',()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='slovar-progress.json';a.click()})}
-function startQuiz(){let pool=all().sort(()=>Math.random()-.5).slice(0,10);quiz={pool,i:0,score:0};ask()}
-function ask(){let q=quiz.pool[quiz.i],opts=[q,...all().filter(x=>x.w!==q.w).sort(()=>Math.random()-.5).slice(0,3)].sort(()=>Math.random()-.5);$('#quizbox').innerHTML='<div class="card"><small>ВОПРОС '+(quiz.i+1)+' / '+quiz.pool.length+'</small><h3>'+q.w[0]+'</h3><p>Выбери точное значение:</p>'+opts.map(o=>'<button class="option" data-choice="'+all().indexOf(o)+'">'+o.w[1]+'</button>').join('')+'<div id="feedback"></div></div>';document.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-choice]').forEach(x=>x.disabled=true);let ok=opts[Number(b.dataset.choice)]===q;if(ok){quiz.score++;b.classList.add('good')}else{b.classList.add('bad');document.querySelectorAll('[data-choice]').forEach(x=>{if(opts[Number(x.dataset.choice)]===q)x.classList.add('good')})}$('#feedback').innerHTML='<p>'+q.w[2]+'</p><button id="next">'+(quiz.i===9?'Результат':'Далее →')+'</button>';$('#next').onclick=()=>{quiz.i++;if(quiz.i===10){data.tests.push({score:quiz.score,total:10,date:new Date().toLocaleDateString('ru-RU')});save();$('#quizbox').innerHTML='<div class="card"><h2>Результат: '+quiz.score+'/10</h2><p>Ошибки помогут выбрать слова для повторения.</p><button onclick="document.querySelector(\'[data-tab=lesson]\').click()">Вернуться к уроку</button></div>'}else ask()}})}
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>show(b.dataset.tab));$('#date').textContent=new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});$('#login').onclick=()=>alert('Google Drive Sync подключим следующим этапом: потребуется OAuth Web Client ID и проверка разрешений. Пока прогресс надёжно сохраняется локально; используйте экспорт JSON для переноса.');show('home');if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+'use strict';
+/* словарь. — уроки, интервальное повторение, тесты. Данные: data.js (собирается из src/*.txt) */
+const W = window.WORDS, E = window.ETYM;
+const AC = '́', VOW = 'аеёиоуыэюяАЕЁИОУЫЭЮЯ';
+const BASE_LESSONS = 16;                       // уроки, пройденные до сайта (исходная шпаргалка)
+const NL = Math.max(Math.ceil(W.length / 3), Math.ceil(E.length / 2));
+const NW = Math.ceil(W.length / 3);            // уроки с новыми словами
+const INTERVALS = [0, 1, 3, 7, 14, 30, 60];   // дни до следующего повторения по «коробкам»
+const KEY = 'slovar-v2';
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const bare = s => s.replace(new RegExp(AC, 'g'), '');
+const today = () => { const d = new Date(); return Math.floor((d - d.getTimezoneOffset() * 6e4) / 864e5); };
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = (a, n) => shuffle(a).slice(0, n);
+const plural = (n, a, b, c) => { const m = n % 10, h = n % 100; return n + ' ' + (m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 10 || h >= 20) ? b : c); };
+
+/* ---------- состояние ---------- */
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
+if (!S || S.v !== 2) {
+  S = { v: 2, done: [], cur: BASE_LESSONS, deck: {}, tests: [], lastBig: null, start: today() };
+  // уроки 1–16 уже пройдены: кладём их в колоду, повторение растянуто на две недели
+  for (let i = 0; i < BASE_LESSONS; i++) { S.done.push(i); lessonIds(i).forEach((id, k) => S.deck[id] = { b: 2, d: today() + 1 + ((i + k) % 14) }); }
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+/* ---------- уроки ---------- */
+function lessonItems(i) {
+  const words = i < NW ? W.slice(i * 3, i * 3 + 3).map((x, k) => i * 3 + k) : reviewWordsFor(i);
+  const etym = E.slice(i * 2, i * 2 + 2).map((x, k) => i * 2 + k);
+  return { words, etym, review: i >= NW };
+}
+function reviewWordsFor(i) { // после того как новые слова закончились — повторяем пройденные
+  const n = W.length; return [ (i * 37) % n, (i * 53 + 11) % n, (i * 71 + 23) % n ];
+}
+function lessonIds(i) { const L = lessonItems(i); return [...(L.review ? [] : L.words.map(x => 'w' + x)), ...L.etym.map(x => 'e' + x)]; }
+const lessonTitle = i => 'Урок ' + (i + 1);
+
+/* ---------- элементы ---------- */
+function item(id) { return id[0] === 'w' ? { t: 'w', i: +id.slice(1), d: W[+id.slice(1)] } : { t: 'e', i: +id.slice(1), d: E[+id.slice(1)] }; }
+const exampleHTML = ex => esc(ex).replace(/\*(.+?)\*/g, '<mark>$1</mark>');
+const exampleBlank = ex => esc(ex).replace(/\*(.+?)\*/g, '<b>_____</b>');
+function studiedIds() { return Object.keys(S.deck); }
+function dueIds() { const t = today(); return studiedIds().filter(id => S.deck[id].d <= t); }
+function grade(id, ok) {
+  const c = S.deck[id] || { b: 0, d: today() };
+  c.b = ok ? Math.min(c.b + 1, INTERVALS.length - 1) : 1;
+  c.d = today() + (ok ? INTERVALS[c.b] : 1);
+  S.deck[id] = c;
+}
+function counts() {
+  const ids = studiedIds();
+  return { w: ids.filter(x => x[0] === 'w').length, e: ids.filter(x => x[0] === 'e').length };
+}
+
+/* ---------- генераторы вопросов ---------- */
+function stressVariants(word) {
+  const w = word.split(' ')[0], b = bare(w);
+  if (b.includes('ё')) return null;
+  const pos = [...b].map((c, i) => VOW.includes(c) ? i : -1).filter(i => i >= 0);
+  if (pos.length < 2) return null;
+  const right = w.indexOf(AC) - 1; if (right < 0) return null;
+  const rest = word.slice(w.length);
+  const mk = p => b.slice(0, p + 1) + AC + b.slice(p + 1) + bare(rest);
+  const others = pick(pos.filter(p => p !== right), 3).map(mk);
+  return { right: mk(right), opts: shuffle([mk(right), ...others]) };
+}
+function makeQuestion(id, forceType) {
+  const it = item(id), d = it.d;
+  if (it.t === 'w') {
+    const pool = W.map((_, k) => k).filter(k => k !== it.i);
+    const others = pick(pool, 3).map(k => W[k]);
+    const types = ['meaning', 'word', 'blank'];
+    if (stressVariants(d.w)) types.push('stress');
+    const type = forceType && types.includes(forceType) ? forceType : types[Math.random() * types.length | 0];
+    if (type === 'meaning') return { id, kind: 'Значение', q: `<div class="big">${esc(d.w)}</div>Что это значит?`, opts: shuffle([d.m, ...others.map(o => o.m)]), right: d.m, after: d.n };
+    if (type === 'word') return { id, kind: 'Слово по значению', q: `<div class="big" style="font-size:19px">${esc(d.m)}</div>Какое это слово?`, opts: shuffle([d.w, ...others.map(o => o.w)]), right: d.w, after: d.n };
+    if (type === 'blank') return { id, kind: 'Вставь слово', q: `<div class="example">${exampleBlank(d.ex)}</div><p>Какое слово пропущено? (в тексте — в нужной форме)</p>`, opts: shuffle([d.w, ...others.map(o => o.w)]), right: d.w, after: exampleHTML(d.ex), html: true };
+    const sv = stressVariants(d.w);
+    return { id, kind: 'Ударение', q: `<div class="big">${esc(bare(d.w))}</div>Где ударение?`, opts: sv.opts, right: sv.right, after: d.n };
+  }
+  const pool = E.map((_, k) => k).filter(k => k !== it.i);
+  const others = pick(pool, 3).map(k => E[k]);
+  const types = ['src', 'orig', 'word', 'status'];
+  const type = forceType && types.includes(forceType) ? forceType : types[Math.random() * types.length | 0];
+  const vague = x => /^Происхождение спорно/.test(x.src);
+  if (type === 'src' && !vague(d)) { const alt = pick(pool.filter(k => !vague(E[k])), 3).map(k => E[k].src); return { id, kind: 'Происхождение', q: `<div class="big">${esc(d.w)}</div>Откуда пришло слово?`, opts: shuffle([d.src, ...alt]), right: d.src, after: d.story }; }
+  if (type === 'orig' && d.orig !== '—') { const alt = pick(pool.filter(k => E[k].orig !== '—' && E[k].orig !== d.orig), 3).map(k => E[k].orig); return { id, kind: 'Первоначальный смысл', q: `<div class="big">${esc(d.w)}</div>Что слово значило изначально?`, opts: shuffle([d.orig, ...alt]), right: d.orig, after: d.story }; }
+  if (type === 'status') return { id, kind: 'Факт или версия?', q: `<div class="big">${esc(d.w)}</div><p class="muted">${esc(d.src)}</p>Это надёжно установленная этимология или спорная?`, opts: ['Надёжно установлена', 'Спорная, есть несколько версий'], right: d.disputed ? 'Спорная, есть несколько версий' : 'Надёжно установлена', after: d.disputed ? (d.note || d.story) : d.story, keepOrder: true };
+  return { id, kind: 'Слово по истории', q: `<div class="example">${esc(d.story)}</div><p>О каком слове речь?</p>`, opts: shuffle([d.w, ...others.map(o => o.w)]), right: d.w, after: d.src };
+}
+function fixOpts(q) { if (!q.opts.includes(q.right)) q.opts[0] = q.right; if (!q.keepOrder) q.opts = shuffle(q.opts); return q; }
+
+/* ---------- раннер теста ---------- */
+let Q = null;
+function runQuiz(ids, title, opts = {}) {
+  if (!ids.length) { $('#app').innerHTML = `<div class="card"><h3>Пока нечего проверять</h3><p class="muted">Пройди хотя бы один урок — и слова появятся здесь.</p><button data-go="lesson">К уроку</button></div>`; wire(); return; }
+  Q = { list: ids.map(id => fixOpts(makeQuestion(id, opts.type))), i: 0, score: 0, title, srs: !!opts.srs, mode: opts.mode || title, back: opts.back || 'quiz', wrong: [] };
+  askQ();
+}
+function askQ() {
+  const q = Q.list[Q.i], n = Q.list.length;
+  $('#app').innerHTML = `<div class="card">
+    <div class="row" style="border:0;padding:0"><span class="eyebrow">${esc(Q.title)} · ${Q.i + 1} / ${n}</span><span class="tag">${esc(q.kind)}</span></div>
+    <div class="progress" style="margin:12px 0 16px"><span style="width:${Q.i / n * 100}%"></span></div>
+    ${q.q}
+    <div id="opts">${q.opts.map((o, k) => `<button class="option" data-k="${k}">${esc(o)}</button>`).join('')}</div>
+    <div id="fb"></div></div>
+    <div class="actions noprint"><button class="ghost" data-go="${Q.back}">Прервать</button></div>`;
+  $$('#opts .option').forEach(b => b.onclick = () => answer(+b.dataset.k));
+  wire();
+}
+function answer(k) {
+  const q = Q.list[Q.i], ok = q.opts[k] === q.right;
+  $$('#opts .option').forEach((b, j) => { b.disabled = true; if (q.opts[j] === q.right) b.classList.add('good'); else if (j === k) b.classList.add('bad'); });
+  if (ok) Q.score++; else Q.wrong.push(q.id);
+  if (Q.srs || S.deck[q.id]) grade(q.id, ok);
+  save(); badge();
+  const it = item(q.id);
+  $('#fb').innerHTML = `<div class="fb"><b>${ok ? 'Верно.' : 'Не совсем.'}</b> ${it.t === 'w' ? esc(it.d.w) + ' — ' + esc(it.d.m) : esc(it.d.w) + ': ' + esc(it.d.src)}${q.after ? `<div class="muted" style="margin-top:6px">${q.html ? q.after : esc(q.after)}</div>` : ''}</div>
+    <div class="actions"><button id="next">${Q.i === Q.list.length - 1 ? 'Результат' : 'Дальше →'}</button></div>`;
+  $('#next').onclick = () => { Q.i++; Q.i < Q.list.length ? askQ() : finishQ(); };
+  $('#next').focus();
+}
+function finishQ() {
+  const n = Q.list.length;
+  S.tests.push({ date: new Date().toLocaleDateString('ru-RU'), mode: Q.mode, score: Q.score, total: n });
+  if (n >= 20) S.lastBig = today();
+  save(); badge();
+  const wrong = [...new Set(Q.wrong)];
+  $('#app').innerHTML = `<div class="card"><span class="tag">${esc(Q.title)}</span><h2 style="margin-top:12px">${Q.score} из ${n}</h2>
+    <div class="progress"><span style="width:${Q.score / n * 100}%"></span></div>
+    <p class="muted">${Q.score === n ? 'Безупречно.' : Q.score / n >= .7 ? 'Хороший результат. Ошибки вернутся на повторение завтра.' : 'Есть над чем поработать: слова с ошибками вернутся на повторение завтра.'}</p>
+    ${wrong.length ? `<div class="label">Повторить</div>` + wrong.map(id => { const it = item(id); return `<div class="row"><b>${esc(it.d.w)}</b><span class="muted">${esc(it.t === 'w' ? it.d.m : it.d.orig)}</span></div>`; }).join('') : ''}
+    <div class="actions">${wrong.length ? `<button id="redo">Прогнать ошибки ещё раз</button>` : ''}<button class="secondary" data-go="${Q.back}">Готово</button></div></div>`;
+  if (wrong.length) $('#redo').onclick = () => runQuiz(wrong, 'Работа над ошибками', { back: Q.back });
+  wire();
+}
+
+/* ---------- экраны ---------- */
+let tab = 'home', view = { lesson: null, dictF: 'all', dictQ: '', sheetAll: false };
+const TITLES = { home: 'Обзор', lesson: 'Урок', review: 'Повторение', quiz: 'Тесты', dict: 'Словарь', sheet: 'Шпаргалка', progress: 'Прогресс' };
+function show(t) {
+  tab = t; Q = null;
+  $$('nav [data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+  $('#heading').textContent = TITLES[t];
+  render(); window.scrollTo(0, 0);
+}
+function badge() { const n = dueIds().length; $('#dueBadge').textContent = n || ''; }
+
+function renderHome() {
+  const c = counts(), due = dueIds().length, cur = S.cur, L = lessonItems(cur);
+  const sinceBig = S.lastBig == null ? null : today() - S.lastBig;
+  return `<div class="hero"><span class="eyebrow">Сегодня · ${lessonTitle(cur)} из ${NL}</span>
+      <h2>${L.words.slice(0, 3).map(k => esc(W[k].w)).join(' · ')}</h2>
+      <p class="muted">${L.review ? 'Новые слова закончились — сегодня повторяем пройденные. ' : ''}И две истории: ${L.etym.map(k => esc(E[k].w)).join(', ')}.</p>
+      <div class="actions"><button data-go="lesson">Открыть урок →</button>${due ? `<button class="secondary" data-go="review">Повторить ${plural(due, 'карточку', 'карточки', 'карточек')}</button>` : ''}</div></div>
+    <div class="grid">
+      <div class="card stat"><span class="muted">Изучено всего</span><b>${c.w + c.e}</b><span class="muted">${c.w} лексика · ${c.e} этимология</span></div>
+      <div class="card stat"><span class="muted">К повторению сегодня</span><b>${due}</b><span class="muted">интервалы 1→3→7→14→30→60 дн.</span></div>
+      <div class="card stat"><span class="muted">В программе</span><b>${W.length + E.length}</b><span class="muted">${W.length} слов · ${E.length} этимологий</span></div>
+      <div class="card stat"><span class="muted">Большая проверка</span><b>${sinceBig == null ? '—' : sinceBig === 0 ? 'сегодня' : plural(sinceBig, 'день', 'дня', 'дней') + ' назад'}</b><span class="muted">раз в неделю — 20 вопросов</span></div>
+    </div>
+    ${sinceBig == null || sinceBig >= 7 ? `<div class="card"><span class="tag amber">Пора</span><h3 style="margin-top:8px">Еженедельная проверка</h3><p class="muted">20 вопросов по всему, что ты уже прошла: значения, ударения, пропущенные слова и этимология.</p><button data-quiz="big">Начать проверку</button></div>` : ''}`;
+}
+
+function wordCard(k, exIdx, lessonWords) {
+  const d = W[k], id = 'w' + k, inDeck = !!S.deck[id];
+  return `<article class="card"><span class="eyebrow">Слово ${exIdx + 1}${inDeck ? ' · в повторении' : ''}</span>
+    <div class="word">${esc(d.w)}</div>
+    <p style="margin:4px 0 0">${esc(d.m)}</p>
+    <div class="label">Оттенок</div><p style="margin:4px 0">${esc(d.n)}</p>
+    <div class="label">Пример</div><div class="example">${exampleHTML(d.ex)}</div>
+    ${d.syn ? `<p class="muted" style="margin:10px 0 0">Близко: ${esc(d.syn)}</p>` : ''}
+  </article>`;
+}
+function etymCard(k) {
+  const d = E[k];
+  return `<article class="card"><span class="tag ${d.disputed ? 'amber' : ''}">${d.disputed ? 'Есть спорные версии' : 'Установленный факт'}</span>
+    <div class="word">${esc(d.w)}</div>
+    <div class="label">Происхождение</div><p style="margin:4px 0">${esc(d.src)}</p>
+    ${d.orig !== '—' ? `<div class="label">Первоначальный смысл</div><p style="margin:4px 0">${esc(d.orig)}</p>` : ''}
+    ${d.story !== '—' ? `<div class="label">Как менялся смысл</div><div class="example">${esc(d.story)}</div>` : ''}
+    ${d.note ? `<p class="muted" style="margin:10px 0 0">⚠︎ ${esc(d.note)}</p>` : ''}
+  </article>`;
+}
+function renderLesson() {
+  const i = view.lesson ?? S.cur, L = lessonItems(i), done = S.done.includes(i);
+  return `<div class="lessonnav noprint">
+      <button class="ghost" data-lesson="${i - 1}" ${i <= 0 ? 'disabled' : ''}>←</button>
+      <select id="lessonSel">${Array.from({ length: NL }, (_, j) => `<option value="${j}" ${j === i ? 'selected' : ''}>${lessonTitle(j)}${S.done.includes(j) ? ' ✓' : ''}${j === S.cur ? ' · текущий' : ''}</option>`).join('')}</select>
+      <button class="ghost" data-lesson="${i + 1}" ${i >= NL - 1 ? 'disabled' : ''}>→</button>
+      ${done ? '<span class="tag">пройден</span>' : ''}${i < BASE_LESSONS ? '<span class="tag amber">исходная база</span>' : ''}
+    </div>
+    <h2>1. ${L.review ? 'Повторяем слова' : 'Слова для активного словаря'}</h2>
+    ${L.words.map((k, n) => wordCard(k, n, L.words)).join('')}
+    <div class="card"><span class="eyebrow">Упражнение</span><h3>Вставь подходящее слово</h3><p class="muted" style="margin-top:0">Попробуй не подглядывать в примеры выше.</p>
+      ${shuffle(L.words).map(k => `<div class="example" style="margin-top:14px">${exampleBlank(W[k].ex)}</div><div class="actions ex" data-right="${k}" style="margin-top:8px">${shuffle(L.words).map(j => `<button class="secondary exo" data-j="${j}">${esc(bare(W[j].w))}</button>`).join('')}</div>`).join('')}
+    </div>
+    <h2>2. Откуда слово</h2>
+    <div class="grid2">${L.etym.map(etymCard).join('')}</div>
+    <h2>Мини-проверка</h2>
+    <div class="card"><p class="muted" style="margin-top:0">5 вопросов по этому уроку. После неё урок отмечается пройденным, а слова встают в график повторений.</p>
+      <div class="actions"><button data-check="${i}">Пройти мини-проверку</button>${done ? '' : `<button class="secondary" data-finish="${i}">Отметить без проверки</button>`}</div></div>`;
+}
+function finishLesson(i) {
+  if (!S.done.includes(i)) S.done.push(i);
+  lessonIds(i).forEach(id => { if (!S.deck[id]) S.deck[id] = { b: 1, d: today() + 1 }; });
+  if (i === S.cur) { let n = i + 1; while (S.done.includes(n) && n < NL - 1) n++; S.cur = Math.min(n, NL - 1); }
+  save(); badge();
+}
+
+function renderReview() {
+  const due = dueIds(), all = studiedIds();
+  const boxes = [1, 2, 3, 4, 5, 6].map(b => all.filter(id => S.deck[id].b === b).length);
+  const next = all.map(id => S.deck[id].d).filter(d => d > today()).sort((a, b) => a - b)[0];
+  return `<div class="card"><span class="tag ${due.length ? 'amber' : ''}">${due.length ? 'Есть что повторить' : 'Всё повторено'}</span>
+      <h2 style="margin-top:12px">${due.length ? plural(due.length, 'карточка ждёт', 'карточки ждут', 'карточек ждут') : 'На сегодня всё'}</h2>
+      <p class="muted">Правильный ответ отодвигает карточку дальше: через 1, 3, 7, 14, 30 и 60 дней. Ошибка — карточка вернётся завтра.${!due.length && next ? ' Следующие карточки — через ' + plural(next - today(), 'день', 'дня', 'дней') + '.' : ''}</p>
+      <div class="actions">${due.length ? `<button data-quiz="srs">Повторить ${Math.min(due.length, 25)}</button>` : ''}<button class="secondary" data-quiz="extra">Дополнительная практика</button></div></div>
+    <h2>Как распределены карточки</h2>
+    <div class="grid">${boxes.map((n, k) => `<div class="card stat"><span class="muted">${['завтра', 'через 3 дня', 'через неделю', 'через 2 недели', 'через месяц', 'через 2 месяца'][k]}</span><b>${n}</b></div>`).join('')}</div>`;
+}
+
+function renderQuizMenu() {
+  const c = counts();
+  const m = (id, t, d) => `<div class="card qmode" data-quiz="${id}"><h3>${t}</h3><p class="muted" style="margin:0">${d}</p></div>`;
+  return `<p class="muted">Тесты берут слова из пройденных уроков (сейчас — ${c.w + c.e}). Чтобы проверить себя по всей программе, включи переключатель.</p>
+    <label class="filters"><input type="checkbox" id="allProg" ${view.allProg ? 'checked' : ''}> по всей программе (${W.length + E.length})</label>
+    <div class="grid2">
+      ${m('big', 'Большая проверка · 20', 'Раз в неделю: всё вперемешку — значения, ударения, пропуски, этимология')}
+      ${m('quick', 'Быстрый тест · 10', 'Случайные слова и истории')}
+      ${m('stress', 'Ударения · 15', 'Выбери правильное ударение')}
+      ${m('blank', 'Вставь слово · 10', 'Живые примеры с пропуском')}
+      ${m('meaning', 'Значения · 15', 'Слово → точное значение и обратно')}
+      ${m('etym', 'Этимология · 10', 'Происхождение, первоначальный смысл, факт или версия')}
+      ${m('srs', 'Повторение по графику', 'Только карточки, у которых подошёл срок')}
+    </div>`;
+}
+function startMode(mode) {
+  const pool = (view.allProg ? [...W.map((_, k) => 'w' + k), ...E.map((_, k) => 'e' + k)] : studiedIds());
+  const ws = pool.filter(x => x[0] === 'w'), es = pool.filter(x => x[0] === 'e');
+  if (mode === 'srs') { tab = 'review'; return runQuiz(shuffle(dueIds()).slice(0, 25), 'Повторение', { srs: true, back: 'review' }); }
+  if (mode === 'extra') { const weak = studiedIds().sort((a, b) => S.deck[a].b - S.deck[b].b).slice(0, 40); return runQuiz(pick(weak, 15), 'Практика слабых мест', { back: 'review' }); }
+  if (mode === 'big') return runQuiz(pick(pool, 20), 'Большая проверка', { mode: 'Большая проверка' });
+  if (mode === 'quick') return runQuiz(pick(pool, 10), 'Быстрый тест');
+  if (mode === 'stress') return runQuiz(pick(ws.filter(id => stressVariants(W[+id.slice(1)].w)), 15), 'Ударения', { type: 'stress' });
+  if (mode === 'blank') return runQuiz(pick(ws, 10), 'Вставь слово', { type: 'blank' });
+  if (mode === 'meaning') return runQuiz(pick(ws, 15), 'Значения', { type: Math.random() < .5 ? 'meaning' : 'word' });
+  if (mode === 'etym') return runQuiz(pick(es, 10), 'Этимология');
+}
+
+function dictRows() {
+  const q = view.dictQ.trim().toLowerCase(), f = view.dictF;
+  const match = (...s) => !q || s.join(' ').toLowerCase().replace(new RegExp(AC, 'g'), '').includes(bare(q));
+  let out = [];
+  if (f === 'all' || f === 'w' || f === 'mine') W.forEach((d, k) => { if ((f !== 'mine' || S.deck['w' + k]) && match(d.w, d.m, d.n, d.ex, d.syn)) out.push(`<details><summary><span><b>${esc(d.w)}</b> <span class="muted">— ${esc(d.m)}</span></span><span class="tag">урок ${Math.floor(k / 3) + 1}</span></summary><div class="body"><p style="margin:0 0 6px">${esc(d.n)}</p><div class="example">${exampleHTML(d.ex)}</div>${d.syn ? `<p class="muted">Близко: ${esc(d.syn)}</p>` : ''}</div></details>`); });
+  if (f === 'all' || f === 'e' || f === 'disp' || f === 'mine') E.forEach((d, k) => { if ((f !== 'disp' || d.disputed) && (f !== 'mine' || S.deck['e' + k]) && match(d.w, d.src, d.orig, d.story)) out.push(`<details><summary><span><b>${esc(d.w)}</b> <span class="muted">— ${esc(d.src)}</span></span><span class="tag ${d.disputed ? 'amber' : ''}">${d.disputed ? 'спорно' : 'этимология'}</span></summary><div class="body">${d.orig !== '—' ? `<p style="margin:0 0 6px"><b>Первоначально:</b> ${esc(d.orig)}</p>` : ''}${d.story !== '—' ? `<div class="example">${esc(d.story)}</div>` : ''}${d.note ? `<p class="muted">⚠︎ ${esc(d.note)}</p>` : ''}</div></details>`); });
+  return out.length ? `<p class="muted">${plural(out.length, 'запись', 'записи', 'записей')}</p>` + out.join('') : '<p class="muted">Ничего не нашлось.</p>';
+}
+function renderDict() {
+  const chips = [['all', 'Всё'], ['w', 'Лексика'], ['e', 'Этимология'], ['disp', 'Спорные версии'], ['mine', 'Изученное']];
+  return `<input type="search" id="dictQ" placeholder="Найти слово, значение или язык-источник…" value="${esc(view.dictQ)}">
+    <div class="filters">${chips.map(([k, t]) => `<button class="chip ${view.dictF === k ? 'on' : ''}" data-f="${k}">${t}</button>`).join('')}</div>
+    <div class="card" id="dictList">${dictRows()}</div>`;
+}
+
+function renderSheet() {
+  const upto = view.sheetAll ? NL - 1 : S.cur;
+  const lessons = Array.from({ length: upto + 1 }, (_, i) => i).filter(i => view.sheetAll || S.done.includes(i) || i === S.cur);
+  const ws = [...new Set(lessons.flatMap(i => lessonItems(i).review ? [] : lessonItems(i).words))].sort((a, b) => a - b);
+  const es = [...new Set(lessons.flatMap(i => lessonItems(i).etym))].sort((a, b) => a - b);
+  return `<div class="card"><div class="grid">
+      <div class="stat"><span class="muted">Всего слов</span><b>${ws.length + es.length}</b></div>
+      <div class="stat"><span class="muted">Активная лексика</span><b>${ws.length}</b></div>
+      <div class="stat"><span class="muted">Этимология</span><b>${es.length}</b></div></div>
+      <p class="muted" style="margin-bottom:0">${view.sheetAll ? 'Вся программа: ' + NL + ' уроков.' : 'Накопительно за уроки 1–' + (S.cur + 1) + ', включая текущий.'}</p>
+      <div class="actions"><button class="secondary" id="sheetToggle">${view.sheetAll ? 'Только пройденное' : 'Показать всю программу'}</button><button class="ghost" onclick="print()">Распечатать</button></div></div>
+    <h2>Словарный запас</h2>
+    <div class="tablewrap"><table><thead><tr><th>Слово</th><th>Краткое значение</th><th>Пример употребления</th></tr></thead><tbody>
+      ${ws.map(k => `<tr><td>${esc(W[k].w)}</td><td>${esc(W[k].m)}</td><td>${exampleHTML(W[k].ex)}</td></tr>`).join('')}</tbody></table></div>
+    <h2>Этимология</h2>
+    <div class="tablewrap"><table><thead><tr><th>Слово</th><th>Происхождение</th><th>Первоначальный смысл</th></tr></thead><tbody>
+      ${es.map(k => `<tr><td>${esc(E[k].w)}${E[k].disputed ? ' <span class="tag amber">спорно</span>' : ''}</td><td>${esc(E[k].src)}</td><td>${esc(E[k].orig)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+function renderProgress() {
+  const c = counts(), pct = Math.round(S.done.length / NL * 100);
+  return `<div class="grid">
+      <div class="card stat"><span class="muted">Уроков пройдено</span><b>${S.done.length} / ${NL}</b><div class="progress" style="margin-top:8px"><span style="width:${pct}%"></span></div></div>
+      <div class="card stat"><span class="muted">Изучено слов</span><b>${c.w + c.e}</b><span class="muted">${c.w} + ${c.e}</span></div>
+      <div class="card stat"><span class="muted">Тестов пройдено</span><b>${S.tests.length}</b></div>
+      <div class="card stat"><span class="muted">Средний результат</span><b>${S.tests.length ? Math.round(S.tests.reduce((s, t) => s + t.score / t.total, 0) / S.tests.length * 100) + '%' : '—'}</b></div></div>
+    <div class="card"><h3>Последние тесты</h3>${S.tests.length ? S.tests.slice(-15).reverse().map(t => `<div class="row"><span>${esc(t.mode)}</span><span><b>${t.score}/${t.total}</b> <span class="muted">${esc(t.date)}</span></span></div>`).join('') : '<p class="muted">Пока нет.</p>'}</div>
+    <div class="card"><h3>Перенос прогресса</h3><p class="muted">Сохрани файл и загрузи его на другом устройстве.</p>
+      <div class="actions"><button id="exp">Экспорт</button><label class="secondary" style="padding:10px 15px;border-radius:10px;background:var(--pale);color:var(--green);font-weight:600;cursor:pointer">Импорт<input type="file" id="imp" accept="application/json" hidden></label><button class="ghost" id="reset">Сбросить прогресс</button></div></div>`;
+}
+
+function render() {
+  const R = { home: renderHome, lesson: renderLesson, review: renderReview, quiz: renderQuizMenu, dict: renderDict, sheet: renderSheet, progress: renderProgress };
+  $('#app').innerHTML = R[tab](); wire();
+}
+
+function wire() {
+  $$('[data-go]').forEach(b => b.onclick = () => show(b.dataset.go));
+  $$('[data-quiz]').forEach(b => b.onclick = () => startMode(b.dataset.quiz));
+  $$('[data-lesson]').forEach(b => b.onclick = () => { view.lesson = +b.dataset.lesson; render(); window.scrollTo(0, 0); });
+  const sel = $('#lessonSel'); if (sel) sel.onchange = () => { view.lesson = +sel.value; render(); };
+  $$('.ex').forEach(box => box.querySelectorAll('.exo').forEach(b => b.onclick = () => {
+    const ok = b.dataset.j === box.dataset.right;
+    box.querySelectorAll('.exo').forEach(x => { x.disabled = true; if (x.dataset.j === box.dataset.right) x.style.outline = '2px solid var(--green)'; });
+    b.style.background = ok ? 'var(--green)' : 'var(--red)'; b.style.color = 'var(--paper)';
+    if (!ok) box.querySelector(`[data-j="${box.dataset.right}"]`).style.outline = '2px solid var(--green)';
+  }));
+  $$('[data-check]').forEach(b => b.onclick = () => {
+    const i = +b.dataset.check, ids = lessonItems(i).words.map(k => 'w' + k).concat(lessonItems(i).etym.map(k => 'e' + k));
+    finishLesson(i); view.lesson = null;
+    runQuiz(shuffle(ids).slice(0, 5), lessonTitle(i) + ' · мини-проверка', { back: 'lesson' });
+  });
+  $$('[data-finish]').forEach(b => b.onclick = () => { finishLesson(+b.dataset.finish); view.lesson = null; render(); });
+  const dq = $('#dictQ'); if (dq) dq.oninput = () => { view.dictQ = dq.value; $('#dictList').innerHTML = dictRows(); };
+  $$('[data-f]').forEach(b => b.onclick = () => { view.dictF = b.dataset.f; render(); });
+  const st = $('#sheetToggle'); if (st) st.onclick = () => { view.sheetAll = !view.sheetAll; render(); };
+  const ap = $('#allProg'); if (ap) ap.onchange = () => { view.allProg = ap.checked; };
+  const ex = $('#exp'); if (ex) ex.onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' })); a.download = 'slovar-progress.json'; a.click(); };
+  const im = $('#imp'); if (im) im.onchange = () => { const f = im.files[0]; if (!f) return; f.text().then(t => { try { const d = JSON.parse(t); if (d.v !== 2) throw 0; S = d; save(); badge(); render(); } catch (e) { alert('Не похоже на файл прогресса словаря.'); } }); };
+  const rs = $('#reset'); if (rs) rs.onclick = () => { if (confirm('Сбросить весь прогресс? Это нельзя отменить.')) { localStorage.removeItem(KEY); location.reload(); } };
+}
+
+$$('nav [data-tab]').forEach(b => b.onclick = () => { if (b.dataset.tab === 'lesson') view.lesson = null; show(b.dataset.tab); });
+$('#date').textContent = new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
+save(); badge(); show(location.hash.slice(1) in TITLES ? location.hash.slice(1) : 'home');
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
