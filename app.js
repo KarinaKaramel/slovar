@@ -6,7 +6,7 @@ const BASE_LESSONS = 16;                       // уроки, пройденны
 const NL = Math.max(Math.ceil(W.length / 3), Math.ceil(E.length / 2));
 const NW = Math.ceil(W.length / 3);            // уроки с новыми словами
 const INTERVALS = [0, 1, 3, 7, 14, 30, 60];   // дни до следующего повторения по «коробкам»
-const KEY = 'slovar-v2';
+const KEY = 'slovar-v3';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -19,11 +19,8 @@ const plural = (n, a, b, c) => { const m = n % 10, h = n % 100; return n + ' ' +
 /* ---------- состояние ---------- */
 let S;
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
-if (!S || S.v !== 2) {
-  S = { v: 2, done: [], cur: BASE_LESSONS, deck: {}, tests: [], lastBig: null, start: today() };
-  // уроки 1–16 уже пройдены: кладём их в колоду, повторение растянуто на две недели
-  for (let i = 0; i < BASE_LESSONS; i++) { S.done.push(i); lessonIds(i).forEach((id, k) => S.deck[id] = { b: 2, d: today() + 1 + ((i + k) % 14) }); }
-}
+const fresh = () => ({ v: 3, done: [], cur: 0, deck: {}, tests: [], lastBig: null, start: today(), resetAt: Date.now() });
+if (!S || S.v !== 3) S = fresh();
 function save() { S.u = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} syncSoon(); }
 
 /* ---------- уроки ---------- */
@@ -144,7 +141,7 @@ function finishQ() {
 const GCLIENT = '541432233835-1siplrar98ubutkshremrm9nbcrmrasv.apps.googleusercontent.com';
 const GSCOPE = 'https://www.googleapis.com/auth/drive.appdata openid email';
 const GREDIRECT = location.origin + location.pathname;
-const SYKEY = 'slovar.sync', GFILE = 'slovar.json';
+const SYKEY = 'slovar.sync', GFILE = 'slovar-v3.json';
 let SY = (() => { try { return JSON.parse(localStorage.getItem(SYKEY)) || {}; } catch (e) { return {}; } })();
 let syState = '';
 const sySave = () => { try { localStorage.setItem(SYKEY, JSON.stringify(SY)); } catch (e) {} };
@@ -172,7 +169,9 @@ async function gUpload(id, body) {
   return id;
 }
 function mergeState(R) {
-  if (!R || R.v !== 2) return;
+  if (!R || R.v !== 3) return;
+  if ((R.resetAt || 0) > (S.resetAt || 0)) { S = R; return; }
+  if ((R.resetAt || 0) < (S.resetAt || 0)) return;
   for (const [id, c] of Object.entries(R.deck || {})) { const l = S.deck[id]; if (!l || (c.u || 0) > (l.u || 0)) S.deck[id] = c; }
   S.done = [...new Set([...S.done, ...(R.done || [])])].sort((a, b) => a - b);
   S.cur = Math.max(S.cur, R.cur || 0);
@@ -416,11 +415,11 @@ function wire() {
   const st = $('#sheetToggle'); if (st) st.onclick = () => { view.sheetAll = !view.sheetAll; render(); };
   const ap = $('#allProg'); if (ap) ap.onchange = () => { view.allProg = ap.checked; };
   const ex = $('#exp'); if (ex) ex.onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' })); a.download = 'slovar-progress.json'; a.click(); };
-  const im = $('#imp'); if (im) im.onchange = () => { const f = im.files[0]; if (!f) return; f.text().then(t => { try { const d = JSON.parse(t); if (d.v !== 2) throw 0; S = d; save(); badge(); render(); } catch (e) { alert('Не похоже на файл прогресса словаря.'); } }); };
+  const im = $('#imp'); if (im) im.onchange = () => { const f = im.files[0]; if (!f) return; f.text().then(t => { try { const d = JSON.parse(t); if (d.v !== 3) throw 0; S = d; save(); badge(); render(); } catch (e) { alert('Не похоже на файл прогресса словаря.'); } }); };
   const gi = $('#gIn'); if (gi) gi.onclick = () => gLogin(false);
   const gs = $('#gSync'); if (gs) gs.onclick = () => syncNow();
   const go = $('#gOut'); if (go) go.onclick = () => { SY = {}; sySave(); render(); syncUI(); };
-  const rs = $('#reset'); if (rs) rs.onclick = () => { if (confirm('Сбросить весь прогресс? Это нельзя отменить.')) { localStorage.removeItem(KEY); location.reload(); } };
+  const rs = $('#reset'); if (rs) rs.onclick = () => { if (confirm('Сбросить весь прогресс? Это нельзя отменить.')) { S = fresh(); save(); view.lesson = null; badge(); show('home'); } };
 }
 
 $$('nav [data-tab]').forEach(b => b.onclick = () => { if (b.dataset.tab === 'lesson') view.lesson = null; show(b.dataset.tab); });
