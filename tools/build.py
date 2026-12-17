@@ -23,9 +23,16 @@ def load(files,n):
 W=load([f'{src}/words_base.txt']+sorted(glob.glob(f'{src}/words_new*.txt')),5)
 E=load([f'{src}/etym_base.txt']+sorted(glob.glob(f'{src}/etym_new*.txt')),6)
 words=[];etym=[];seen={}
+MN={}
+for l in open(f'{src}/mnemo.txt',encoding='utf8'):
+    l=l.strip()
+    if not l or l.startswith('#'): continue
+    k,v=l.split('|',1); MN[k.strip().replace('ё','е')]=norm(v.strip())
 for r in W:
     w=fix_mono(r[0])
-    words.append(dict(w=w,m=r[1],n=r[2],ex=r[3],syn=r[4]))
+    mk=bare(w)
+    if mk not in MN: errs.append('no mnemo: '+mk)
+    words.append(dict(w=w,m=r[1],n=r[2],ex=r[3],syn=r[4],hk=MN.pop(mk,'')))
     if '*' not in r[3]: errs.append('no *: '+w)
     if AC not in w and 'ё' not in w and sum(c in V for c in w)>1: errs.append('no stress word: '+w)
 for r in E:
@@ -39,6 +46,7 @@ for kind,lst in (('W',words),('E',etym)):
         b=bare(x['w'])
         if b in s: errs.append(f'dup {kind}: {b}')
         s[b]=1
+if MN: errs.append('unused mnemo: '+', '.join(MN))
 print('words',len(words),'etym',len(etym),'new',len(words)-64,len(etym)-43)
 print('\n'.join(errs) or 'OK')
 open(out,'w',encoding='utf8').write('/* Сгенерировано из src/*.txt — правьте исходники */\nwindow.WORDS='+json.dumps(words,ensure_ascii=False)+';\nwindow.ETYM='+json.dumps(etym,ensure_ascii=False)+';\nwindow.BASE={words:64,etym:43};\n')
