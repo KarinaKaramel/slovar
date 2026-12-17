@@ -21,6 +21,8 @@ let S;
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
 const fresh = () => ({ v: 3, done: [], cur: 0, deck: {}, tests: [], lastBig: null, start: today(), resetAt: Date.now() });
 if (!S || S.v !== 3) S = fresh();
+function addXP(n) { S.xp = (S.xp || 0) + n; S.days = S.days || []; if (!S.days.includes(today())) S.days.push(today()); }
+function streak() { const d = new Set(S.days || []); let n = 0, t = today(); if (!d.has(t)) t--; while (d.has(t)) { n++; t--; } return n; }
 function save() { S.u = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} syncSoon(); }
 
 /* ---------- уроки ---------- */
@@ -112,11 +114,12 @@ function askQ() {
 function answer(k) {
   const q = Q.list[Q.i], ok = q.opts[k] === q.right;
   $$('#opts .option').forEach((b, j) => { b.disabled = true; if (q.opts[j] === q.right) b.classList.add('good'); else if (j === k) b.classList.add('bad'); });
-  if (ok) Q.score++; else Q.wrong.push(q.id);
+  if (ok) { Q.score++; addXP(10); } else Q.wrong.push(q.id);
   if (Q.srs || S.deck[q.id]) grade(q.id, ok);
   save(); badge();
   const it = item(q.id);
   $('#fb').innerHTML = `<div class="fb"><b>${ok ? 'Верно.' : 'Не совсем.'}</b> ${it.t === 'w' ? esc(it.d.w) + ' — ' + esc(it.d.m) : esc(it.d.w) + ': ' + esc(it.d.src)}${q.after ? `<div class="muted" style="margin-top:6px">${q.html ? q.after : esc(q.after)}</div>` : ''}</div>
+    ${it.t === 'w' && it.d.hk && !ok ? `<div class="fb" style="margin-top:6px">💡 ${esc(it.d.hk)}</div>` : ''}
     <div class="actions"><button id="next">${Q.i === Q.list.length - 1 ? 'Результат' : 'Дальше →'}</button></div>`;
   $('#next').onclick = () => { Q.i++; Q.i < Q.list.length ? askQ() : finishQ(); };
   $('#next').focus();
@@ -179,6 +182,7 @@ function mergeState(R) {
   const seen = new Set(S.tests.map(key));
   (R.tests || []).forEach(t => { if (!seen.has(key(t))) { S.tests.push(t); seen.add(key(t)); } });
   S.tests.sort((a, b) => (a.t || 0) - (b.t || 0));
+  S.days = [...new Set([...(S.days || []), ...(R.days || [])])]; S.xp = Math.max(S.xp || 0, R.xp || 0);
   if (R.lastBig != null) S.lastBig = Math.max(S.lastBig ?? -1, R.lastBig);
 }
 let syncT, syncing = false, syncAgain = false;
@@ -226,9 +230,9 @@ function syncInit() {
 
 /* ---------- экраны ---------- */
 let tab = 'home', view = { lesson: null, dictF: 'all', dictQ: '', sheetAll: false };
-const TITLES = { home: 'Обзор', lesson: 'Урок', review: 'Повторение', quiz: 'Тесты', dict: 'Словарь', sheet: 'Шпаргалка', progress: 'Прогресс' };
+const TITLES = { home: 'Обзор', lesson: 'Урок', train: 'Тренажёр', review: 'Повторение', quiz: 'Тесты', dict: 'Словарь', sheet: 'Шпаргалка', progress: 'Прогресс' };
 function show(t) {
-  tab = t; Q = null;
+  tab = t; Q = null; clearInterval(G?.timer); G = null;
   $$('nav [data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
   $('#heading').textContent = TITLES[t];
   render(); window.scrollTo(0, 0);
@@ -243,6 +247,7 @@ function renderHome() {
       <p class="muted">${L.review ? 'Новые слова закончились — сегодня повторяем пройденные. ' : ''}И две истории: ${L.etym.map(k => esc(E[k].w)).join(', ')}.</p>
       <div class="actions"><button data-go="lesson">Открыть урок →</button>${due ? `<button class="secondary" data-go="review">Повторить ${plural(due, 'карточку', 'карточки', 'карточек')}</button>` : ''}</div></div>
     <div class="grid">
+      <div class="card stat"><span class="muted">Серия</span><b>🔥 ${plural(streak(), 'день', 'дня', 'дней')}</b><span class="muted">${S.xp || 0} XP · занимайся каждый день</span></div>
       <div class="card stat"><span class="muted">Изучено всего</span><b>${c.w + c.e}</b><span class="muted">${c.w} лексика · ${c.e} этимология</span></div>
       <div class="card stat"><span class="muted">К повторению сегодня</span><b>${due}</b><span class="muted">интервалы 1→3→7→14→30→60 дн.</span></div>
       <div class="card stat"><span class="muted">В программе</span><b>${W.length + E.length}</b><span class="muted">${W.length} слов · ${E.length} этимологий</span></div>
@@ -260,6 +265,7 @@ function wordCard(k, exIdx, lessonWords) {
     <div class="label">Оттенок</div><p style="margin:4px 0">${esc(d.n)}</p>
     <div class="label">Пример</div><div class="example">${exampleHTML(d.ex)}</div>
     ${d.syn ? `<p class="muted" style="margin:10px 0 0">Близко: ${esc(d.syn)}</p>` : ''}
+    ${d.hk ? `<div class="hook"><b>💡 Как запомнить</b><br>${esc(d.hk)}</div>` : ''}
   </article>`;
 }
 function etymCard(k) {
@@ -282,9 +288,9 @@ function renderLesson() {
     </div>
     <h2>1. ${L.review ? 'Повторяем слова' : 'Слова для активного словаря'}</h2>
     ${L.words.map((k, n) => wordCard(k, n, L.words)).join('')}
-    <div class="card"><span class="eyebrow">Упражнение</span><h3>Вставь подходящее слово</h3><p class="muted" style="margin-top:0">Попробуй не подглядывать в примеры выше.</p>
-      ${shuffle(L.words).map(k => `<div class="example" style="margin-top:14px">${exampleBlank(W[k].ex)}</div><div class="actions ex" data-right="${k}" style="margin-top:8px">${shuffle(L.words).map(j => `<button class="secondary exo" data-j="${j}">${esc(bare(W[j].w))}</button>`).join('')}</div>`).join('')}
-    </div>
+    ${hackCard(i)}
+    <h2>Тренировка</h2>
+    ${trainBlock(L.words.map(k => 'w' + k), 'lesson')}
     <h2>2. Откуда слово</h2>
     <div class="grid2">${L.etym.map(etymCard).join('')}</div>
     <h2>Мини-проверка</h2>
@@ -342,7 +348,7 @@ function dictRows() {
   const q = view.dictQ.trim().toLowerCase(), f = view.dictF;
   const match = (...s) => !q || s.join(' ').toLowerCase().replace(new RegExp(AC, 'g'), '').includes(bare(q));
   let out = [];
-  if (f === 'all' || f === 'w' || f === 'mine') W.forEach((d, k) => { if ((f !== 'mine' || S.deck['w' + k]) && match(d.w, d.m, d.n, d.ex, d.syn)) out.push(`<details><summary><span><b>${esc(d.w)}</b> <span class="muted">— ${esc(d.m)}</span></span><span class="tag">урок ${Math.floor(k / 3) + 1}</span></summary><div class="body"><p style="margin:0 0 6px">${esc(d.n)}</p><div class="example">${exampleHTML(d.ex)}</div>${d.syn ? `<p class="muted">Близко: ${esc(d.syn)}</p>` : ''}</div></details>`); });
+  if (f === 'all' || f === 'w' || f === 'mine') W.forEach((d, k) => { if ((f !== 'mine' || S.deck['w' + k]) && match(d.w, d.m, d.n, d.ex, d.syn)) out.push(`<details><summary><span><b>${esc(d.w)}</b> <span class="muted">— ${esc(d.m)}</span></span><span class="tag">урок ${Math.floor(k / 3) + 1}</span></summary><div class="body"><p style="margin:0 0 6px">${esc(d.n)}</p><div class="example">${exampleHTML(d.ex)}</div>${d.syn ? `<p class="muted">Близко: ${esc(d.syn)}</p>` : ''}${d.hk ? `<p class="muted">💡 ${esc(d.hk)}</p>` : ''}</div></details>`); });
   if (f === 'all' || f === 'e' || f === 'disp' || f === 'mine') E.forEach((d, k) => { if ((f !== 'disp' || d.disputed) && (f !== 'mine' || S.deck['e' + k]) && match(d.w, d.src, d.orig, d.story)) out.push(`<details><summary><span><b>${esc(d.w)}</b> <span class="muted">— ${esc(d.src)}</span></span><span class="tag ${d.disputed ? 'amber' : ''}">${d.disputed ? 'спорно' : 'этимология'}</span></summary><div class="body">${d.orig !== '—' ? `<p style="margin:0 0 6px"><b>Первоначально:</b> ${esc(d.orig)}</p>` : ''}${d.story !== '—' ? `<div class="example">${esc(d.story)}</div>` : ''}${d.note ? `<p class="muted">⚠︎ ${esc(d.note)}</p>` : ''}</div></details>`); });
   return out.length ? `<p class="muted">${plural(out.length, 'запись', 'записи', 'записей')}</p>` + out.join('') : '<p class="muted">Ничего не нашлось.</p>';
 }
@@ -388,12 +394,196 @@ function renderProgress() {
       <div class="actions"><button id="exp">Экспорт</button><label class="secondary" style="padding:10px 15px;border-radius:10px;background:var(--pale);color:var(--green);font-weight:600;cursor:pointer">Импорт<input type="file" id="imp" accept="application/json" hidden></label><button class="ghost" id="reset">Сбросить прогресс</button></div></div>`;
 }
 
+
+/* ---------- лайфхаки запоминания ---------- */
+const HACKS = [
+  ['Свой пример', 'Придумай предложение про свою жизнь — про работу, кота, вчерашний вечер. Своё запоминается намного лучше чужого.'],
+  ['Цепочка', 'Свяжи три слова урока в одну нелепую историю. Чем абсурднее картинка, тем крепче она держится.'],
+  ['Объясни другу', 'Объясни слово так, будто рассказываешь подруге за кофе, — без словаря. Где запнулась, там и пробел.'],
+  ['Вспомни, а не перечитай', 'Закрой карточку и скажи значение вслух, потом проверь. Попытка вспомнить тренирует память сильнее, чем повторное чтение.'],
+  ['Крючок-корень', 'Найди в слове знакомый кусочек: лапидарный — lapis «камень», дихотомия — «надвое». Корень держит слово, как якорь.'],
+  ['Ударение руками', 'Произнеси слово вслух трижды и хлопни на ударном слоге. Тело запоминает ритм.'],
+  ['Используй сегодня', 'Вставь одно новое слово в переписку или разговор до конца дня. Одно живое употребление стоит десяти повторений.'],
+  ['Образ', 'Нарисуй слово мини-скетчем или подбери эмодзи. Картинка + слово — две дорожки к одному воспоминанию.'],
+  ['Пара-противоположность', 'Подбери антоним: имплицитный ↔ эксплицитный, эфемерный ↔ незыблемый. Пары запоминаются вместе.'],
+  ['Человек-носитель', 'Вспомни знакомого или героя сериала, к которому слово подходит идеально. Вальяжный — кто это у тебя?'],
+  ['Перед сном', 'Пробеги три слова урока глазами перед сном: во сне память закрепляет то, что было последним.'],
+  ['Тест вместо конспекта', 'Не переписывай слова — проверяй себя. Тренажёр и мини-проверка дают больше, чем ещё одно прочтение.'],
+  ['Слово дня на экране', 'Поставь новое слово заметкой на экран блокировки. За день увидишь его десятки раз без усилий.'],
+  ['Интервалы', 'Не зубри всё за вечер: вернись к слову завтра, через 3 дня и через неделю. Вкладка «Повторение» делает это за тебя.'],
+];
+function hackCard(i) {
+  const [t, d] = HACKS[i % HACKS.length];
+  return `<div class="card hackcard"><span class="eyebrow">Лайфхак дня</span><h3>${esc(t)}</h3><p style="margin:0">${esc(d)}</p></div>`;
+}
+
+/* ---------- тренировка: игры ---------- */
+const GAMES = [
+  ['pairs', '🧩', 'Пары', 'Соедини слово и значение на время'],
+  ['spell', '🔤', 'Собери слово', 'Слово рассыпалось на буквы — собери его'],
+  ['type', '⌨️', 'Напиши по памяти', 'Видишь значение — пишешь слово'],
+  ['blitz', '⚡', 'Блиц 60 секунд', 'Верно или неверно? Успей как можно больше'],
+  ['syn', '🔁', 'Синонимы', 'Найди слово по близким по смыслу'],
+  ['own', '✍️', 'Своё предложение', 'Употреби слово в собственной фразе'],
+];
+const normW = x => bare(x).toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
+const shortM = m => m.length > 80 ? m.slice(0, 78).replace(/\s\S*$/, '') + '…' : m;
+let G = null;
+function trainBlock(ids, ctx) {
+  return `<div class="card"><div class="gamegrid">${GAMES.map(([k, ic, t, d]) => `<button class="gamebtn" data-game="${k}" data-ctx="${ctx}" data-ids="${ids.join(',')}"><span class="gi">${ic}</span><b>${t}</b><small>${d}</small></button>`).join('')}</div><div id="game-${ctx}"></div></div>`;
+}
+function poolFor(ids, n) { // добираем до n слов из изученных или соседних
+  const out = [...new Set(ids)];
+  const extra = shuffle(studiedIds().filter(x => x[0] === 'w' && !out.includes(x)));
+  while (out.length < n && extra.length) out.push(extra.pop());
+  let k = +out[0].slice(1);
+  while (out.length < n) { k = (k + 1) % W.length; if (!out.includes('w' + k)) out.push('w' + k); }
+  return out;
+}
+function startGame(kind, ids, ctx) {
+  const box = $('#game-' + ctx); if (!box) return;
+  clearInterval(G?.timer);
+  G = { kind, ids, ctx, box, i: 0, ok: 0, bad: 0, t0: Date.now() };
+  $$(`[data-ctx="${ctx}"].gamebtn`).forEach(b => b.classList.toggle('on', b.dataset.game === kind));
+  ({ pairs: gPairs, spell: gSpell, type: gType, blitz: gBlitz, syn: gSyn, own: gOwn })[kind]();
+  box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function gDone(title, extra = '') {
+  addXP(G.ok * 5); save();
+  G.box.innerHTML = `<div class="gameend"><div class="big">${title}</div>${extra}<p class="muted">+${G.ok * 5} XP · серия ${plural(streak(), 'день', 'дня', 'дней')}</p><div class="actions"><button data-again>Ещё раз</button></div></div>`;
+  G.box.querySelector('[data-again]').onclick = () => startGame(G.kind, G.ids, G.ctx);
+}
+function gPairs() {
+  const ids = pick(poolFor(G.ids, 5), 5), L = shuffle(ids), Rr = shuffle(ids);
+  let sel = null, left = ids.length;
+  G.box.innerHTML = `<div class="gamehead"><span class="tag">Пары</span><span class="muted" id="gclock">0 с</span></div>
+    <div class="pairs"><div>${L.map(id => `<button class="tile" data-side="l" data-id="${id}">${esc(bare(W[+id.slice(1)].w))}</button>`).join('')}</div>
+    <div>${Rr.map(id => `<button class="tile small" data-side="r" data-id="${id}">${esc(shortM(W[+id.slice(1)].m))}</button>`).join('')}</div></div>`;
+  G.timer = setInterval(() => { const c = $('#gclock'); if (c) c.textContent = Math.round((Date.now() - G.t0) / 1000) + ' с'; else clearInterval(G.timer); }, 500);
+  G.box.querySelectorAll('.tile').forEach(b => b.onclick = () => {
+    if (b.disabled) return;
+    if (!sel || sel.dataset.side === b.dataset.side) { G.box.querySelectorAll('.tile.sel').forEach(x => x.classList.remove('sel')); sel = b; b.classList.add('sel'); return; }
+    if (sel.dataset.id === b.dataset.id) {
+      [sel, b].forEach(x => { x.classList.remove('sel'); x.classList.add('done'); x.disabled = true; }); G.ok++; left--; sel = null;
+      if (!left) { clearInterval(G.timer); const sec = Math.round((Date.now() - G.t0) / 1000); const best = S.best?.pairs; S.best = { ...(S.best || {}), pairs: best ? Math.min(best, sec) : sec }; gDone(plural(sec, 'секунда', 'секунды', 'секунд'), `<p>${G.bad ? 'Ошибок: ' + G.bad : 'Без единой ошибки!'}${best ? ' · рекорд: ' + Math.min(best, sec) + ' с' : ''}</p>`); }
+    } else { G.bad++; [sel, b].forEach(x => { x.classList.add('shake'); setTimeout(() => x.classList.remove('shake', 'sel'), 450); }); sel = null; }
+  });
+}
+function gSpell() {
+  const list = shuffle(poolFor(G.ids, 3).filter(id => !W[+id.slice(1)].w.includes(' '))).slice(0, 3);
+  const step = () => {
+    if (G.i >= list.length) return gDone(`${G.ok} из ${list.length}`, '<p>Буквы на месте — слово тоже.</p>');
+    const d = W[+list[G.i].slice(1)], word = bare(d.w), letters = shuffle([...word].map((c, k) => ({ c, k })));
+    let typed = [];
+    G.box.innerHTML = `<div class="gamehead"><span class="tag">Собери слово · ${G.i + 1}/${list.length}</span><span class="muted">${word.length} букв</span></div>
+      <p class="big" style="font-size:18px">${esc(d.m)}</p><div class="slots" id="slots">${[...word].map(() => '<span class="slot"></span>').join('')}</div>
+      <div class="letters">${letters.map((l, j) => `<button class="tile letter" data-j="${j}">${esc(l.c)}</button>`).join('')}</div>
+      <div class="actions"><button class="ghost" id="undo">⌫ Стереть</button><button class="ghost" id="skip">Показать ответ</button></div><div id="sfb"></div>`;
+    const draw = () => { const sl = G.box.querySelectorAll('.slot'); sl.forEach((x, k) => x.textContent = typed[k] ? letters[typed[k]].c : ''); };
+    const finish = ok => { const sl = $('#slots'); sl.classList.add(ok ? 'good' : 'bad'); if (ok) { G.ok++; if (S.deck[list[G.i]]) grade(list[G.i], true); } $('#sfb').innerHTML = `<div class="fb"><b>${esc(d.w)}</b>${d.hk ? '<br><span class="muted">💡 ' + esc(d.hk) + '</span>' : ''}</div><div class="actions"><button id="nx">Дальше →</button></div>`; G.box.querySelectorAll('.letter,#undo,#skip').forEach(x => x.disabled = true); $('#nx').onclick = () => { G.i++; step(); }; save(); };
+    G.box.querySelectorAll('.letter').forEach(b => b.onclick = () => { typed.push(+b.dataset.j); b.disabled = true; draw(); if (typed.length === word.length) { const got = typed.map(j => letters[j].c).join(''); finish(got === word); if (got !== word) G.bad++; } });
+    $('#undo').onclick = () => { const j = typed.pop(); if (j != null) G.box.querySelector(`.letter[data-j="${j}"]`).disabled = false; draw(); };
+    $('#skip').onclick = () => { typed = []; G.bad++; finish(false); $('#slots').querySelectorAll('.slot').forEach((x, k) => x.textContent = word[k]); };
+  };
+  step();
+}
+function gType() {
+  const list = shuffle(poolFor(G.ids, 3)).slice(0, 3);
+  const step = () => {
+    if (G.i >= list.length) return gDone(`${G.ok} из ${list.length}`, '<p>Писать по памяти — самый сильный способ закрепить слово.</p>');
+    const d = W[+list[G.i].slice(1)], ans = bare(d.w);
+    let hints = 0;
+    G.box.innerHTML = `<div class="gamehead"><span class="tag">Напиши по памяти · ${G.i + 1}/${list.length}</span></div>
+      <p class="big" style="font-size:18px">${esc(d.m)}</p><p class="muted">${esc(d.n)}</p>
+      <input class="textin" id="tin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Слово…">
+      <div class="actions"><button id="chk">Проверить</button><button class="ghost" id="hint">Подсказка</button></div><div id="tfb"></div>`;
+    const inp = $('#tin'); inp.focus();
+    $('#hint').onclick = () => { hints = Math.min(hints + 1, ans.length - 1); inp.value = ans.slice(0, hints); inp.focus(); };
+    const check = () => {
+      const ok = normW(inp.value) === normW(ans);
+      if (ok) { G.ok++; if (S.deck[list[G.i]]) grade(list[G.i], hints === 0); } else G.bad++;
+      inp.disabled = true; $('#chk').disabled = $('#hint').disabled = true;
+      $('#tfb').innerHTML = `<div class="fb"><b>${ok ? (hints ? 'Верно, с подсказкой.' : 'Верно!') : 'Правильно: ' + esc(d.w)}</b>${d.hk ? '<br><span class="muted">💡 ' + esc(d.hk) + '</span>' : ''}</div><div class="actions"><button id="nx">Дальше →</button></div>`;
+      $('#nx').onclick = () => { document.removeEventListener('keydown', go); G.i++; step(); }; save();
+      const go = e => { if (e.key === 'Enter' && !e.repeat && $('#nx')) { e.preventDefault(); $('#nx').click(); } };
+      setTimeout(() => document.addEventListener('keydown', go), 300);
+    };
+    $('#chk').onclick = check; inp.onkeydown = e => { if (e.key === 'Enter' && !inp.disabled) { e.preventDefault(); check(); } };
+  };
+  step();
+}
+function gBlitz() {
+  const pool = poolFor(G.ids, 12), end = Date.now() + 60000;
+  G.box.innerHTML = `<div class="gamehead"><span class="tag">Блиц</span><span class="big" id="gclock" style="margin:0;font-size:20px">60</span></div>
+    <div class="blitzcard"><div class="word" id="bw"></div><p id="bm"></p></div>
+    <div class="actions blitzbtns"><button class="bad-btn" id="bn">✗ Неверно</button><button id="by">✓ Верно</button></div>
+    <p class="muted">Счёт: <b id="bs">0</b> · можно стрелками ← →</p>`;
+  let cur;
+  const next = () => { const id = pool[Math.random() * pool.length | 0], d = W[+id.slice(1)], truth = Math.random() < .5; let m = d.m; if (!truth) { let o; do { o = W[Math.random() * W.length | 0]; } while (o === d); m = o.m; } cur = { truth }; $('#bw').textContent = d.w; $('#bm').textContent = m; };
+  const ans = v => { if (!cur || Date.now() > end) return; const ok = v === cur.truth; ok ? G.ok++ : G.bad++; $('#bs').textContent = G.ok; const c = G.box.querySelector('.blitzcard'); c.classList.remove('flashg', 'flashr'); void c.offsetWidth; c.classList.add(ok ? 'flashg' : 'flashr'); next(); };
+  $('#by').onclick = () => ans(true); $('#bn').onclick = () => ans(false);
+  const kb = e => { if (!$('#bw')) return document.removeEventListener('keydown', kb); if (e.key === 'ArrowRight') ans(true); if (e.key === 'ArrowLeft') ans(false); };
+  document.addEventListener('keydown', kb);
+  next();
+  G.timer = setInterval(() => { const c = $('#gclock'); if (!c) return clearInterval(G.timer); const left = Math.max(0, Math.ceil((end - Date.now()) / 1000)); c.textContent = left; if (!left) { clearInterval(G.timer); document.removeEventListener('keydown', kb); const best = S.best?.blitz || 0; S.best = { ...(S.best || {}), blitz: Math.max(best, G.ok) }; gDone(`${G.ok} верных`, `<p>Ошибок: ${G.bad}${G.ok > best ? ' · новый рекорд!' : ' · рекорд: ' + best}</p>`); } }, 250);
+}
+function gSyn() {
+  const list = shuffle(poolFor(G.ids, 4).filter(id => W[+id.slice(1)].syn)).slice(0, 4);
+  const step = () => {
+    if (G.i >= list.length) return gDone(`${G.ok} из ${list.length}`, '<p>Синонимы — это сеть: потянешь за одно слово, вытянешь соседей.</p>');
+    const k = +list[G.i].slice(1), d = W[k];
+    const opts = shuffle([k, ...pick(W.map((_, j) => j).filter(j => j !== k), 3)]);
+    G.box.innerHTML = `<div class="gamehead"><span class="tag">Синонимы · ${G.i + 1}/${list.length}</span></div>
+      <p>Какое слово близко по смыслу к:</p><p class="big" style="font-size:20px">${esc(d.syn)}</p>
+      ${opts.map(j => `<button class="option" data-j="${j}">${esc(W[j].w)}</button>`).join('')}<div id="yfb"></div>`;
+    G.box.querySelectorAll('.option').forEach(b => b.onclick = () => {
+      const ok = +b.dataset.j === k; ok ? G.ok++ : G.bad++;
+      G.box.querySelectorAll('.option').forEach(x => { x.disabled = true; if (+x.dataset.j === k) x.classList.add('good'); else if (x === b) x.classList.add('bad'); });
+      $('#yfb').innerHTML = `<div class="fb">${esc(d.w)} — ${esc(d.m)}</div><div class="actions"><button id="nx">Дальше →</button></div>`;
+      $('#nx').onclick = () => { G.i++; step(); };
+    });
+  };
+  step();
+}
+function gOwn() {
+  const list = poolFor(G.ids, 3).slice(0, 3);
+  let k = +list[0].slice(1);
+  const draw = () => {
+    const d = W[k], mine = (S.notes || {})['w' + k] || [];
+    G.box.innerHTML = `<div class="gamehead"><span class="tag">Своё предложение</span></div>
+      <div class="filters">${list.map(id => `<button class="chip ${+id.slice(1) === k ? 'on' : ''}" data-k="${id.slice(1)}">${esc(bare(W[+id.slice(1)].w))}</button>`).join('')}</div>
+      <p><b>${esc(d.w)}</b> — ${esc(d.m)}</p>
+      <p class="muted">Напиши фразу о своей жизни: о работе, доме, друзьях. Чем конкретнее, тем лучше запомнится.</p>
+      <textarea class="textin" id="own" rows="3" placeholder="Например: ${esc(d.ex.replace(/\*/g, ''))}"></textarea>
+      <div class="actions"><button id="osave">Сохранить</button></div><div id="ofb"></div>
+      ${mine.length ? `<div class="label">Твои предложения</div>${mine.map(x => `<div class="example">${esc(x)}</div>`).join('')}` : ''}`;
+    G.box.querySelectorAll('.chip').forEach(b => b.onclick = () => { k = +b.dataset.k; draw(); });
+    $('#osave').onclick = () => {
+      const t = $('#own').value.trim(); if (!t) return;
+      const stem = normW(d.w).split(' ')[0].slice(0, Math.max(4, normW(d.w).length - 3));
+      const has = normW(t).includes(stem);
+      if (has) { S.notes = S.notes || {}; (S.notes['w' + k] = S.notes['w' + k] || []).push(t); G.ok = 1; addXP(15); save(); draw(); $('#ofb').innerHTML = `<div class="fb"><b>Сохранено.</b> +15 XP. Своя фраза — лучший якорь для слова.</div>`; }
+      else $('#ofb').innerHTML = `<div class="fb">Кажется, слова «${esc(bare(d.w))}» в предложении нет — добавь его в любой форме.</div>`;
+    };
+  };
+  draw();
+}
+function renderTrain() {
+  const ids = studiedIds().filter(x => x[0] === 'w');
+  const best = S.best || {};
+  return `<div class="hero"><span class="eyebrow">Тренажёр</span><h2>🔥 ${plural(streak(), 'день', 'дня', 'дней')} подряд · ${S.xp || 0} XP</h2>
+      <p class="muted">${ids.length ? 'Игры на ' + plural(ids.length, 'изученное слово', 'изученных слова', 'изученных слов') + '.' : 'Пока нет изученных слов — игры возьмут слова текущего урока.'} Рекорды: пары — ${best.pairs ? best.pairs + ' с' : '—'}, блиц — ${best.blitz || '—'}.</p></div>
+    ${hackCard(today())}
+    ${trainBlock(ids.length ? ids : lessonItems(S.cur).words.map(k => 'w' + k), 'train')}`;
+}
+
 function render() {
-  const R = { home: renderHome, lesson: renderLesson, review: renderReview, quiz: renderQuizMenu, dict: renderDict, sheet: renderSheet, progress: renderProgress };
+  const R = { home: renderHome, lesson: renderLesson, train: renderTrain, review: renderReview, quiz: renderQuizMenu, dict: renderDict, sheet: renderSheet, progress: renderProgress };
   $('#app').innerHTML = R[tab](); wire();
 }
 
 function wire() {
+  $$('[data-game]').forEach(b => b.onclick = () => startGame(b.dataset.game, b.dataset.ids.split(',').filter(Boolean), b.dataset.ctx));
   $$('[data-go]').forEach(b => b.onclick = () => show(b.dataset.go));
   $$('[data-quiz]').forEach(b => b.onclick = () => startMode(b.dataset.quiz));
   $$('[data-lesson]').forEach(b => b.onclick = () => { view.lesson = +b.dataset.lesson; render(); window.scrollTo(0, 0); });
